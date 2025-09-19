@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Village Event Calendar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    .calendar {
+      width: 80%;
+      margin: 50px auto;
+      background-color: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+    .calendar-header {
+      background-color: #4CAF50;
+      color: white;
+      padding: 10px;
+      text-align: center;
+      font-size: 24px;
+      border-radius: 10px 10px 0 0;
+    }
+    .calendar-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background-color: #e0e0e0;
+      text-align: center;
+      padding: 10px 0;
+      font-weight: bold;
+    }
+    .calendar-body {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-gap: 5px;
+      padding: 20px;
+    }
+    .day {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f9f9f9;
+      padding: 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+    }
+    .day:hover {
+      background-color: #ddd;
+    }
+    .day.event-day {
+      background-color: #e0f7fa;
+      color: #00796b;
+    }
+    .calendar .day.empty {
+      background-color: #e0e0e0;
+    }
+
+    /* Highlight the clicked date */
+    .day.active-day {
+      background-color: #ffc107;
+      color: #000;
+      transform: scale(1.05); /* Slight zoom effect */
+    }
+
+    /* Modal Style */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+    }
+
+    .modal-header {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+    }
+
+    .close-btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+
+    .close-btn:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calendar">
+    <div class="calendar-header">Village Event Calendar - January 2025</div>
+    <div class="calendar-days">
+      <div>Sun</div>
+      <div>Mon</div>
+      <div>Tue</div>
+      <div>Wed</div>
+      <div>Thu</div>
+      <div>Fri</div>
+      <div>Sat</div>
+    </div>
+    <div class="calendar-body">
+      <div class="day empty"></div> <!-- Empty space for the first day of the month -->
+      <div class="day event-day" onclick="handleDateClick(this, 1)">1</div>
+      <div class="day" onclick="handleDateClick(this, 2)">2</div>
+      <div class="day" onclick="handleDateClick(this, 3)">3</div>
+      <div class="day" onclick="handleDateClick(this, 4)">4</div>
+      <div class="day event-day" onclick="handleDateClick(this, 5)">5</div>
+      <div class="day" onclick="handleDateClick(this, 6)">6</div>
+
+      <div class="day" onclick="handleDateClick(this, 7)">7</div>
+      <div class="day" onclick="handleDateClick(this, 8)">8</div>
+      <div class="day" onclick="handleDateClick(this, 9)">9</div>
+      <div class="day event-day" onclick="handleDateClick(this, 10)">10</div>
+      <div class="day" onclick="handleDateClick(this, 11)">11</div>
+      <div class="day" onclick="handleDateClick(this, 12)">12</div>
+      <div class="day" onclick="handleDateClick(this, 13)">13</div>
+
+      <div class="day" onclick="handleDateClick(this, 14)">14</div>
+      <div class="day event-day" onclick="handleDateClick(this, 15)">15</div>
+      <div class="day" onclick="handleDateClick(this, 16)">16</div>
+      <div class="day" onclick="handleDateClick(this, 17)">17</div>
+      <div class="day" onclick="handleDateClick(this, 18)">18</div>
+      <div class="day" onclick="handleDateClick(this, 19)">19</div>
+      <div class="day event-day" onclick="handleDateClick(this, 20)">20</div>
+
+      <div class="day" onclick="handleDateClick(this, 21)">21</div>
+      <div class="day" onclick="handleDateClick(this, 22)">22</div>
+      <div class="day" onclick="handleDateClick(this, 23)">23</div>
+      <div class="day" onclick="handleDateClick(this, 24)">24</div>
+      <div class="day event-day" onclick="handleDateClick(this, 25)">25</div>
+      <div class="day" onclick="handleDateClick(this, 26)">26</div>
+      <div class="day" onclick="handleDateClick(this, 27)">27</div>
+
+      <div class="day" onclick="handleDateClick(this, 28)">28</div>
+      <div class="day" onclick="handleDateClick(this, 29)">29</div>
+      <div class="day event-day" onclick="handleDateClick(this, 30)">30</div>
+      <div class="day" onclick="handleDateClick(this, 31)">31</div>
+    </div>
+  </div>
+
+  <!-- Modal for event details -->
+  <div id="eventModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header" id="modalTitle"></div>
+      <div class="modal-body" id="modalBody"></div>
+      <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+  
+
+  <script>
+    const events = {
+      '1': { name: 'Village Meeting', time: '10 AM', place: 'Community Hall' },
+      '5': { name: 'Health Camp', time: '9 AM', place: 'Village Health Center' },
+      '10': { name: 'Festival Celebration', time: 'All day', place: 'Main Ground' },
+      '15': { name: 'Panchayat Meeting', time: '3 PM', place: 'Panchayat Office' },
+      '20': { name: 'Sports Event', time: '10 AM', place: 'Sports Ground' },
+      '25': { name: 'Cultural Dance Show', time: '7 PM', place: 'Cultural Center' },
+      '30': { name: 'Public Awareness Campaign', time: '11 AM', place: 'Village Square' }
+    };
+
+    function handleDateClick(element, dayNumber) {
+      // Remove active state from any previously clicked date
+      const activeDay = document.querySelector('.active-day');
+      if (activeDay) {
+        activeDay.classList.remove('active-day');
+      }
+
+      // Add active state to the clicked date
+      element.classList.add('active-day');
+
+      // Show event details if available
+      if (events[dayNumber]) {
+        showEventDetails(dayNumber);
+      }
+    }
+
+    function showEventDetails(dayNumber) {
+      const event = events[dayNumber];
+      if (event) {
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        modalTitle.textContent = `${event.name} on ${getDayName(dayNumber)} ${dayNumber}`;
+        modalBody.innerHTML = `<strong>Time:</strong> ${event.time}<br><strong>Place:</strong> ${event.place}`;
+
+        document.getElementById('eventModal').style.display = 'flex';
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('eventModal').style.display = 'none';
+    }
+
+    function getDayName(dayNumber) {
+      const date = new Date(`2025-01-${dayNumber}`);
+      const options = { weekday: 'long' };
+      return new Intl.DateTimeFormat('en-US', options).format(date);
+    }
+  </script>
+</body>
+</html>

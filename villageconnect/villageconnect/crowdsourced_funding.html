@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contribute to Village Projects</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #6a11cb;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        header nav a:hover {
+            text-decoration: underline;
+        }
+
+        .main {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-size: 16px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        .form-group button {
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .form-group button:hover {
+            background: linear-gradient(135deg, #2575fc, #6a11cb);
+            transform: scale(1.1);
+        }
+
+        .success-message {
+            margin-top: 20px;
+            color: green;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 15px 30px;
+            background: #6a11cb;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 18px;
+            text-align: center;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .button:hover {
+            background: #5a0bb5;
+            transform: scale(1.05);
+        }
+
+        .contribution-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .contribution-header h1 {
+            font-size: 32px;
+            color: #333;
+        }
+
+        .contribution-header p {
+            font-size: 18px;
+            color: #777;
+        }
+
+        .loading {
+            background: #ff9800;
+            border: none;
+            color: white;
+            cursor: wait;
+        }
+
+        /* Hide the custom project input initially */
+        #custom-project {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Contribute to Village Projects</h1>
+        <nav>
+            
+            <a href="contact.html">Contact Panchayat</a>
+        </nav>
+    </header>
+    <div class="main">
+        <!-- Contribution Section -->
+        <div class="card">
+            <div class="contribution-header">
+                <h1>Make a Difference in Your Village!</h1>
+                <p>Your contribution can help improve infrastructure and living conditions in your village. Choose a project and donate today.</p>
+            </div>
+
+            <form id="contribution-form">
+                <div class="form-group">
+                    <label for="amount">Amount to Contribute:</label>
+                    <input type="number" id="amount" name="amount" placeholder="Enter amount" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="project">Select Project:</label>
+                    <select id="project" name="project">
+                        <option value="road_repair">Road Repair Project</option>
+                        <option value="health_center">Community Health Center</option>
+                        <option value="green_spaces">Green Spaces Development</option>
+                        <option value="water_supply">Water Supply System Enhancement</option>
+                        <option value="others">Others</option>
+                    </select>
+                </div>
+
+                <!-- Custom project input (hidden initially) -->
+                <div class="form-group" id="custom-project">
+                    <label for="custom-project-name">Enter Your Project:</label>
+                    <input type="text" id="custom-project-name" name="custom-project-name" placeholder="Enter project name">
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" id="submit-button">Contribute Now</button>
+                </div>
+            </form>
+
+            <div id="success-message" class="success-message" style="display:none;">Thank you for your generous contribution!</div>
+        </div>
+
+        <!-- "Go Back to Dashboard" Button -->
+        <a href="dashboard.html" class="button">Go Back to Dashboard</a>
+    </div>
+
+    <script>
+        // Show or hide the custom project input based on the selection
+        document.getElementById('project').addEventListener('change', function() {
+            const customProjectInput = document.getElementById('custom-project');
+            if (this.value === 'others') {
+                customProjectInput.style.display = 'block';
+            } else {
+                customProjectInput.style.display = 'none';
+            }
+        });
+
+        // Handle the form submission
+        document.getElementById('contribution-form').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent the form from submitting in the traditional way
+
+            // Change button text and style to indicate loading
+            const submitButton = document.getElementById('submit-button');
+            submitButton.textContent = "Processing...";
+            submitButton.classList.add('loading');
+            submitButton.disabled = true;
+
+            // Get the form data
+            const amount = document.getElementById('amount').value;
+            const project = document.getElementById('project').value;
+            let customProjectName = '';
+            if (project === 'others') {
+                customProjectName = document.getElementById('custom-project-name').value;
+            }
+
+            // Simulate a delay for the form submission
+            setTimeout(function() {
+                // Display a success message
+                const successMessage = document.getElementById('success-message');
+                successMessage.style.display = 'block';
+
+                // Reset button to original state
+                submitButton.textContent = "Contribute Now";
+                submitButton.classList.remove('loading');
+                submitButton.disabled = false;
+
+                // Optionally, you can log the data or process it further
+                console.log('Amount:', amount);
+                console.log('Project:', project);
+                if (customProjectName) {
+                    console.log('Custom Project:', customProjectName);
+                }
+
+                // Clear the form
+                document.getElementById('contribution-form').reset();
+            }, 2000); // Simulate a 2-second delay
+        });
+    </script>
+</body>
+</html>

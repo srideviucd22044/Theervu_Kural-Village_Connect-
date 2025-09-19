@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track a Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #6a11cb;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            background: #6a11cb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5a0bb5;
+        }
+
+        .details {
+            margin-top: 20px;
+            text-align: left;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Track a Report</h1>
+        <input type="text" id="reportId" placeholder="Enter Report ID" required>
+        <button onclick="trackReport()">Track</button>
+        <div class="details" id="details"></div>
+    </div>
+    
+
+    <script>
+        function trackReport() {
+            const reportId = document.getElementById('reportId').value.trim();
+            const reports = JSON.parse(localStorage.getItem('reports')) || [];
+            const report = reports.find(r => r.reportId === reportId);
+    
+            const detailsDiv = document.getElementById('details');
+            if (report) {
+                detailsDiv.innerHTML = `
+                    <p><strong>Report ID:</strong> ${report.reportId}</p>
+                    <p><strong>Type of Issue:</strong> ${report.issueType}</p>
+                    <p><strong>Title:</strong> ${report.title}</p>
+                    <p><strong>Place:</strong> ${report.place}</p>
+                    <p><strong>Phone:</strong> ${report.phone}</p>
+                    <p><strong>Status:</strong> ${report.status}</p>
+                    <p><strong>Resolver Name:</strong> ${report.resolverName}</p>
+                    <p><strong>Resolver Phone:</strong> ${report.resolverPhone || 'Not available'}</p>
+                `;
+            } else {
+                detailsDiv.innerHTML = `<p>Report not found. Please check your Report ID.</p>`;
+            }
+        }
+    </script>
+    
+</body>
+</html>

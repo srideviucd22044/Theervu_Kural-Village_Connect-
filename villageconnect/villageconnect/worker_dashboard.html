@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #2575fc;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .notification {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .notification p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .notification button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .notification button:hover {
+            background: #3e8e41;
+        }
+
+        .notification .accepted {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .notification .reject {
+            background: #f44336;
+        }
+
+        .notification .reject:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Worker Dashboard</h1>
+    </header>
+    <div class="container" id="notifications">
+        <!-- Notifications will be dynamically added here -->
+    </div>
+    
+
+    <script>
+        // Simulate worker data (replace with login logic in a real-world scenario)
+        const currentWorker = "John Doe";
+
+        // Fetch issues from local storage
+        function getIssues() {
+            return JSON.parse(localStorage.getItem("reports")) || [];
+        }
+
+        // Save updated issues to local storage
+        function saveIssues(issues) {
+            localStorage.setItem("reports", JSON.stringify(issues));
+        }
+
+        // Populate notifications
+        function populateNotifications() {
+            const notificationsContainer = document.getElementById("notifications");
+            notificationsContainer.innerHTML = ""; // Clear previous notifications
+            const issues = getIssues();
+
+            // Filter issues assigned to the current worker
+            const assignedIssues = issues.filter(
+                (issue) => issue.resolverName === currentWorker && issue.status !== "Completed"
+            );
+
+            if (assignedIssues.length === 0) {
+                notificationsContainer.innerHTML = "<p>No new notifications.</p>";
+                return;
+            }
+
+            // Render each assigned issue
+            assignedIssues.forEach((issue) => {
+                const notification = document.createElement("div");
+                notification.classList.add("notification");
+
+                notification.innerHTML = `
+                    <h3>Issue: ${issue.issueType}</h3>
+                    <p><strong>Track ID:</strong> ${issue.reportId}</p>
+                    <p><strong>Description:</strong> ${issue.description}</p>
+                    <p><strong>Location:</strong> ${issue.location || "N/A"}</p>
+                    <p><strong>Reported Time:</strong> ${issue.reportTime || "N/A"}</p>
+                    <button id="accept-${issue.reportId}" class="${
+                    issue.status === "Accepted" ? "accepted" : ""
+                }" ${issue.status === "Accepted" ? "disabled" : ""}>
+                        ${issue.status === "Accepted" ? "Accepted" : "Accept"}
+                    </button>
+                    <button id="reject-${issue.reportId}" class="reject">
+                        Reject
+                    </button>
+                `;
+
+                notificationsContainer.appendChild(notification);
+
+                // Attach click handler for the "Accept" button
+                const acceptButton = notification.querySelector(`#accept-${issue.reportId}`);
+                acceptButton.addEventListener("click", () => acceptIssue(issue.reportId));
+
+                // Attach click handler for the "Reject" button
+                const rejectButton = notification.querySelector(`#reject-${issue.reportId}`);
+                rejectButton.addEventListener("click", () => rejectIssue(issue.reportId));
+            });
+        }
+
+        // Accept the issue
+        function acceptIssue(reportId) {
+            const issues = getIssues();
+            const issue = issues.find((i) => i.reportId === reportId);
+
+            if (issue) {
+                issue.status = "Accepted"; // Update status to Accepted
+                saveIssues(issues); // Save back to local storage
+                alert(`You have accepted the issue with Track ID: ${reportId}.`);
+                populateNotifications(); // Refresh notifications
+            }
+        }
+
+        // Reject the issue
+        function rejectIssue(reportId) {
+            const issues = getIssues();
+            const issue = issues.find((i) => i.reportId === reportId);
+
+            if (issue) {
+                issue.status = "Rejected"; // Update status to Rejected
+                saveIssues(issues); // Save back to local storage
+                alert(`You have rejected the issue with Track ID: ${reportId}. Panchayat Head will be notified.`);
+                populateNotifications(); // Refresh notifications
+            }
+        }
+
+        // Initial population of notifications
+        populateNotifications();
+    </script>
+</body>
+</html>

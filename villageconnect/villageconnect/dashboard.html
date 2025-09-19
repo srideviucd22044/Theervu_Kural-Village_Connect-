@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #6a11cb;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header nav a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+
+        header nav a:hover {
+            text-decoration: underline;
+        }
+
+        .sidebar {
+            width: 200px;
+            background: #333;
+            color: white;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar button {
+            background: #6a11cb;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .sidebar button:hover {
+            background: #5a0bb5;
+        }
+
+        .menu-btn {
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            background: #6a11cb;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 1000;
+        }
+
+        .menu-btn.hidden {
+            display: none;
+        }
+
+        .main {
+            padding: 20px;
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main.shifted {
+            margin-left: 2em;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .card a {
+            text-decoration: none;
+            color: #6a11cb;
+        }
+
+        .card a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Village Dashboard</h1>
+        <nav>
+            <a href="#">Home</a>
+            <a href="contact.html">Contact Panchayat</a>
+            <a href="#">Logout</a>
+        </nav>
+    </header>
+    <button class="menu-btn" id="menu-btn" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar" id="sidebar">
+        <button onclick="location.href='report_issue.html'">Report an Issue</button>
+        <button onclick="location.href='track_report.html'">Track a Report</button>
+        <button onclick="location.href='event.html'">Events</button>
+        <button>Emergency Alerts</button>
+        <button onclick="location.href='grievance.html'">Grievance Suggestion Box</button>
+
+        <!-- Behavioral Nudge Button in Sidebar -->
+        <button onclick="location.href='behaviour_nudge.html'">Behavioural Nudge</button>
+        <button onclick="location.href='contact.html'">Contact Panchayat</button>
+        <button onclick="location.href='crowdsourced_funding.html'">Crowdsourced Funding for Projects</button>
+        <button>Settings</button>
+        <button style="margin-top: auto; background: red;" onclick="toggleSidebar()">Close</button>
+    </div>
+    <div class="main" id="main">
+        <div class="card">
+            <h2>Report an Issue</h2>
+            <p>Start a new issue report and notify the concerned authorities.</p>
+            <a href="report_issue.html">Go to Report</a>
+        </div>
+        <div class="card">
+            <h2>Track Your Reports</h2>
+            <p>Enter your report ID to see the status of your submissions.</p>
+            <a href="track_report.html">Track Now</a>
+        </div>
+        <div class="card">
+            <h2>Emergency Alerts</h2>
+            <p>Stay updated with emergency information from your Panchayat.</p>
+            <a href="#">View Alerts</a>
+        </div>
+        <div class="card">
+            <h2>Village Events</h2>
+            <p>Check out the upcoming events in your village.</p>
+            <a href="event.html">View Events</a> <!-- Added Event Link -->
+        </div>
+        <div class="card">
+            <h2>Grievance Suggestion box</h2>
+            <p>Users can propose ideas to improve village infrastructure or processes.</p>
+            <a href="grievance.html">Submit Grievance</a>
+        </div>
+        <div class="card">
+            <h2>Behavioral Nudges for Reporting</h2>
+            <p>Gamified nudges to encourage reporting issues.</p>
+            <a href="behaviour_nudge.html">View Nudges</a>
+        </div>
+        <div class="card">
+            <h2>Funding for Projects</h2>
+            <p>Contribution can help improve infrastructure and living conditions in your village.</p>
+            <a href="crowdsourced_funding.html">Contribute to funding</a>
+        </div>
+    </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const main = document.getElementById('main');
+            const menuBtn = document.getElementById('menu-btn');
+
+            sidebar.classList.toggle('active');
+            main.classList.toggle('shifted');
+
+            if (sidebar.classList.contains('active')) {
+                menuBtn.classList.add('hidden'); // Hide menu button
+            } else {
+                menuBtn.classList.remove('hidden'); // Show menu button
+            }
+        }
+    </script>
+</body>
+</html>

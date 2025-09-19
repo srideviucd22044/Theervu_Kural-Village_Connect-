@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile Page</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+  
+  <style>
+    .cursor-not-allowed {
+      cursor: not-allowed;
+    }
+    .profile-image-container {
+      position: relative;
+      width: 8rem;
+      height: 8rem;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-bottom: 1rem;
+      border: 2px solid #ccc;
+    }
+
+    #profile-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .edit-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: rgba(255, 255, 255, 0.7);
+      border-radius: 50%;
+      padding: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .edit-icon svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: #000;
+    }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="max-w-7xl mx-auto p-4">
+    <div class="relative">
+      <img alt="Colorful abstract landscape with cacti" class="w-full h-48 object-cover rounded-t-lg" src="https://w0.peakpx.com/wallpaper/426/476/HD-wallpaper-spring-grass-sky-clouds-tree-green-village-nature-field-landscape-wood.jpg" />
+    </div>
+    <div class="flex flex-col md:flex-row bg-white shadow-lg rounded-lg mt-8">
+      <div class="w-full md:w-1/3 p-6 space-y-4">
+        <div class="">
+          <div class="flex flex-col items-center">
+            <div class="">
+              <i class=""></i>
+            </div>
+            
+            <div class="profile-image-container">
+              <img id="profile-image" src="https://picsum.photos/200/200" alt="Profile Image">
+              <div class="edit-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                  <path d="M17 3a2.003 2.003 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h12zm-5 15c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm3-9H5V5h10v5z"/>
+                </svg>
+              </div>
+            </div>
+            
+            <input type="file" id="file-input" accept="image/*" style="display: none;">
+          </div>
+          <hr class="my-4" />
+<div class="text-left space-y-2">
+  <p class="text-gray-600 flex justify-between items-center">
+    <span><strong>Username:</strong> <span id="profile-username">YourUsername</span></span>
+    <a href="#" class="text-blue-500" onclick="editField(this, 'Username')"><i class="fas fa-edit"></i></a>
+  </p>
+  <p class="text-gray-600 flex justify-between items-center">
+    <span><strong>Email:</strong> <span id="profile-email">your@email.com</span></span>
+    <a href="#" class="text-blue-500" onclick="editField(this, 'Email')"><i class="fas fa-edit"></i></a>
+  </p>
+  <p class="text-gray-600 flex justify-between items-center">
+    <span><strong>Phone:</strong> <span id="profile-phone">+91 - 6383916383</span></span>
+    <a href="#" class="text-blue-500" onclick="editField(this, 'Phone')"><i class="fas fa-edit"></i></a>
+  </p>
+  <p class="text-gray-600 flex justify-between items-center">
+    <span><strong>Gender:</strong> <span id="profile-gender">Female</span></span>
+    <a href="#" class="text-blue-500" onclick="editField(this, 'Gender')"><i class="fas fa-edit"></i></a>
+  </p>
+  <p class="text-gray-600 flex justify-between items-center">
+    <span><strong>Date of Birth:</strong> <span id="profile-dob">18-12-04</span></span>
+    <a href="#" class="text-blue-500" onclick="editField(this, 'Date of Birth')"><i class="fas fa-edit"></i></a>
+  </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full md:w-2/3 p-6">
+        <div class="border-b border-gray-200 mb-4">
+          <div class="flex space-x-4">
+            <button id="info-btn" onclick="showSection('info-section', this)" class="bg-gray-300 text-black px-4 py-2 rounded-lg hover:bg-gray-400">
+              Info
+            </button>
+            <button id="domestic-btn" onclick="showSection('domestic-section', this)" class="bg-gray-300 text-black px-4 py-2 rounded-lg hover:bg-gray-400">
+              Domestic Details
+            </button>
+            <button id="family-btn" onclick="showSection('family-section', this)" class="bg-gray-300 text-black px-4 py-2 rounded-lg hover:bg-gray-400">
+              Family Details
+            </button>
+          </div>
+        </div>
+        <div id="info-section" class="bg-white rounded-lg shadow-lg p-4">
+          <h3 class="text-lg font-semibold">Edit Address</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-gray-600">District (Non-editable)</label>
+              <div class="flex items-center">
+                <input type="text" value="Cuddalore" class="border rounded px-2 py-1 w-full bg-gray-100" readonly />
+                <i class="fas fa-lock text-gray-500 ml-2"></i>
+              </div>
+            </div>
+            <div>
+              <label class="block text-gray-600">Block</label>
+              <select id="block-dropdown" class="border rounded px-2 py-1 w-full" onchange="updatePanchayatOptions()">
+                <option value="Kurinjipadi" selected>Kurinjipadi</option>
+              </select>
+            </div>
+      
+            <div>
+              <label class="block text-gray-600">Panchayat</label>
+              <select id="panchayat-dropdown" class="border rounded px-2 py-1 w-full">
+                <option value="">Select Panchayat</option>
+              </select>
+              <div>
+                <label class="block text-gray-600">Address</label>
+                <textarea id="address-input" class="border rounded px-2 py-1 w-full" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+      
+          <button id="save-button" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded mt-4">
+            Save Address
+          </button>
+        </div>
+
+        
+        <div id="domestic-section" class="bg-white rounded-lg shadow-lg p-4">
+          <h3 class="text-lg font-semibold">Domestic Details Section</h3>
+      
+          <div class="mt-4">
+              <label for="hasCows" class="block text-sm font-medium text-gray-700">Do you have cows?</label>
+              <div class="mt-1">
+                  <input type="radio" id="hasCowsYes" name="hasCows" value="yes" checked>
+                  <label for="hasCowsYes" class="ml-2 inline-flex items-center">Yes</label>
+                  <input type="radio" id="hasCowsNo" name="hasCows" value="no">
+                  <label for="hasCowsNo" class="ml-2 inline-flex items-center">No</label>
+              </div>
+          </div>
+      
+          <div id="cowCount" class="mt-4">
+              <label for="cowCountInput" class="block text-sm font-medium text-gray-700">Number of Cows:</label>
+              <input type="number" id="cowCountInput" name="cowCount" class="mt-1 p-2 border border-gray-300 rounded-md w-full" min="0">
+          </div>
+      
+          <div class="mt-4">
+              <label for="hasGoats" class="block text-sm font-medium text-gray-700">Do you have goats?</label>
+              <div class="mt-1">
+                  <input type="radio" id="hasGoatsYes" name="hasGoats" value="yes" checked>
+                  <label for="hasGoatsYes" class="ml-2 inline-flex items-center">Yes</label>
+                  <input type="radio" id="hasGoatsNo" name="hasGoats" value="no">
+                  <label for="hasGoatsNo" class="ml-2 inline-flex items-center">No</label>
+              </div>
+          </div>
+      
+          <div id="goatCount" class="mt-4">
+              <label for="goatCountInput" class="block text-sm font-medium text-gray-700">Number of Goats:</label>
+              <input type="number" id="goatCountInput" name="goatCount" class="mt-1 p-2 border border-gray-300 rounded-md w-full" min="0">
+          </div>
+      
+          <div class="mt-4">
+              <label for="hasHens" class="block text-sm font-medium text-gray-700">Do you have hens?</label>
+              <div class="mt-1">
+                  <input type="radio" id="hasHensYes" name="hasHens" value="yes" checked>
+                  <label for="hasHensYes" class="ml-2 inline-flex items-center">Yes</label>
+                  <input type="radio" id="hasHensNo" name="hasHens" value="no">
+                  <label for="hasHensNo" class="ml-2 inline-flex items-center">No</label>
+              </div>
+          </div>
+      
+          <div id="henCount" class="mt-4">
+              <label for="henCountInput" class="block text-sm font-medium text-gray-700">Number of Hens:</label>
+              <input type="number" id="henCountInput" name="henCount" class="mt-1 p-2 border border-gray-300 rounded-md w-full" min="0">
+          </div>
+      
+      </div>
+
+      <div id="family-section" class="bg-white rounded-lg shadow-lg p-4 hidden">
+        <h3 class="text-lg font-semibold">Family Details</h3>
+      
+        <a class="text-blue-500" href="#" onclick="editFamilyTable()">
+          <i class="fas fa-edit"></i> Edit
+        </a>
+        
+        <button onclick="askForFamilyMembers()" class="bg-green-500 text-white px-4 py-2 rounded mt-4">Add Family Members</button>
+        
+        <div id="family-member-form" class="mt-4 hidden">
+          <label for="num-members" class="block text-lg font-medium">Enter the number of family members:</label>
+          <input type="number" id="num-members" class="border px-2 py-1 mt-2" placeholder="Number of members" min="1" />
+          <button onclick="generateFamilyForm()" class="bg-blue-500 text-white px-4 py-2 rounded mt-4">Generate Form</button>
+        </div>
+      
+        <div id="family-table-container" class="mt-4 hidden">
+          <table class="w-full text-left mt-4" id="family-table">
+            <thead>
+              <tr class="bg-blue-100">
+                <th class="py-2 px-4">Name</th>
+                <th class="py-2 px-4">Relation</th>
+                <th class="py-2 px-4">Age</th>
+                <th class="py-2 px-4">Action</th>
+              </tr>
+            </thead>
+            <tbody id="family-table-body">
+              <!-- Family details will be displayed here -->
+            </tbody>
+          </table>
+          <button onclick="submitFamilyDetails()" class="bg-green-500 text-white px-4 py-2 rounded mt-4">Save Family Details</button>
+        </div>
+      </div>
+      
+      
+
+  <script>
+   
+  window.onload = function() {
+  // Retrieve user details from server (replace with your actual API call)
+  fetch('/api/user/profile') 
+    .then(response => response.json())
+    .then(userData => {
+      // Display user details on profile page
+      if (userData.username && document.getElementById("profile-username")) {
+        document.getElementById("profile-username").innerText = userData.username;
+      }
+
+      if (userData.email && document.getElementById("profile-email")) {
+        document.getElementById("profile-email").innerText = userData.email;
+      }
+
+      // Make Username and Email fields non-editable
+      const editIcons = document.querySelectorAll('.edit-icon');
+      if (editIcons.length >= 2) {
+        editIcons[0].innerHTML = '<i class="fas fa-lock"></i>';
+        editIcons[1].innerHTML = '<i class="fas fa-lock"></i>';
+        editIcons[0].classList.add('cursor-not-allowed');
+        editIcons[1].classList.add('cursor-not-allowed');
+      }
+    })
+    .catch(error => {
+      console.error('Error fetching user data:', error);
+      // Handle error, e.g., display an error message to the user
+    });
+  }
+
+  function showSection(sectionId, button) {
+    document.querySelectorAll('#info-section, #domestic-section, #family-section').forEach(section => {
+      section.classList.add('hidden');
+    });
+    document.getElementById(sectionId).classList.remove('hidden');
+
+    document.querySelectorAll('button').forEach(btn => btn.classList.remove('bg-blue-500', 'text-white'));
+    button.classList.add('bg-blue-500', 'text-white');
+  }
+
+  function editField(element, label) {
+    const parent = element.parentElement;
+    const currentValue = parent.querySelector('span').innerText.split(': ')[1];
+
+    // Check if the field is non-editable
+    if (parent.querySelector('span').classList.contains('cursor-not-allowed')) {
+      return; // Do nothing if the field is non-editable
+    }
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = currentValue;
+    input.className = 'border rounded px-2 py-1';
+
+    parent.querySelector('span').style.display = 'none';
+    parent.appendChild(input);
+
+    input.addEventListener('blur', () => {
+      parent.querySelector('span').innerHTML = `<strong>${label}:</strong> ${input.value}`;
+      input.remove();
+      parent.querySelector('span').style.display = 'inline';
+    });
+  }
+
+  function editFamilyTable() {
+    const table = document.getElementById('family-table');
+    const rows = table.querySelectorAll('tbody tr');
+
+    rows.forEach(row => {
+      const cells = row.querySelectorAll('td');
+      cells.forEach((cell, index) => {
+        const currentValue = cell.innerText;
+        if (index === 1) {
+          cell.innerHTML = `
+           
+          `;
+        } else {
+          cell.innerHTML = `<input type='text' value='${currentValue}' class='w-full border rounded px-2 py-1' />`;
+        }
+      });
+    });
+  }
+
+  function updatePanchayatOptions() {
+    const blockDropdown = document.getElementById('block-dropdown');
+    const selectedBlock = blockDropdown.value;
+
+    // **Define the Panchayat options based on the selected block**
+    let panchayatOptions = [];
+    if (selectedBlock === "Kurinjipadi") {
+      panchayatOptions = [
+        "Renganathapuram", "Sammattikuppam", "Sirupalaiyur", "Thaiyalkunampattinam",
+        "Thambipettai", "Thambipettaipalayam", "Theerthanagiri", "Thiruchopuram",
+        "Thiyagavalli", "Thondamanatham", "Vadakkumelur", "Vadakuthu"
+      ];
+    } else if (selectedBlock === "AnotherBlock") {
+      // Add Panchayat options for the other block
+      panchayatOptions = ["Option1", "Option2", "Option3"]; 
+    } 
+    // ... Add more conditions for other blocks if needed
+
+    // Clear the dropdown first and then append options
+    const panchayatDropdown = document.getElementById('panchayat-dropdown');
+    panchayatDropdown.innerHTML = '<option value="">Select Panchayat</option>';
+    panchayatOptions.forEach(panchayat => {
+      const option = document.createElement('option');
+      option.value = panchayat;
+      option.textContent = panchayat;
+      panchayatDropdown.appendChild(option);
+    });
+  }
+
+  // Call the function initially to populate the Panchayat dropdown on page load
+  updatePanchayatOptions();
+
+  // Add an event listener to the block dropdown to update Panchayat options when the selection changes
+  const blockDropdown = document.getElementById('block-dropdown');
+  blockDropdown.addEventListener('change', updatePanchayatOptions);
+
+    // Disable editing for the email and username
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Disable edit functionality for username and email
+      document.querySelectorAll('#profile-username, #profile-email').forEach(element => {
+        element.classList.add('cursor-not-allowed');
+        element.parentElement.querySelector('a').remove();  // Remove the edit icon
+      });
+
+      
+    });
+
+
+   //profile
+   const profileImageContainer = document.querySelector('.profile-image-container');
+const profileImage = document.getElementById('profile-image');
+const fileInput = document.getElementById('file-input');
+
+profileImageContainer.addEventListener('click', () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files[0];
+  if (file) {
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+      profileImage.src = e.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  }
+})
+
+
+
+
+//domestic details
+const hasCowsYes = document.getElementById('hasCowsYes');
+const hasCowsNo = document.getElementById('hasCowsNo');
+const cowCountDiv = document.getElementById('cowCount');
+
+hasCowsYes.addEventListener('change', () => {
+  if (hasCowsYes.checked) {
+    cowCountDiv.classList.remove('hidden');
+  }
+});
+
+hasCowsNo.addEventListener('change', () => {
+  if (hasCowsNo.checked) {
+    cowCountDiv.classList.add('hidden');
+  }
+});
+// For Goats
+const hasGoatsYes = document.getElementById('hasGoatsYes');
+const hasGoatsNo = document.getElementById('hasGoatsNo');
+const goatCountDiv = document.getElementById('goatCount');
+
+hasGoatsYes.addEventListener('change', () => {
+  if (hasGoatsYes.checked) {
+    goatCountDiv.classList.remove('hidden');
+  } else {
+    goatCountDiv.classList.add('hidden');
+  }
+});
+
+hasGoatsNo.addEventListener('change', () => {
+  if (hasGoatsNo.checked) {
+    goatCountDiv.classList.add('hidden');
+  } else {
+    goatCountDiv.classList.remove('hidden');
+  }
+});
+
+// For Hens
+const hasHensYes = document.getElementById('hasHensYes');
+const hasHensNo = document.getElementById('hasHensNo');
+const henCountDiv = document.getElementById('henCount');
+
+hasHensYes.addEventListener('change', () => {
+  if (hasHensYes.checked) {
+    henCountDiv.classList.remove('hidden');
+  } else {
+    henCountDiv.classList.add('hidden');
+  }
+});
+
+hasHensNo.addEventListener('change', () => {
+  if (hasHensNo.checked) {
+    henCountDiv.classList.add('hidden');
+  } else {
+    henCountDiv.classList.remove('hidden');
+  }
+});
+
+
+
+
+
+
+
+//family member
+
+// Function to show the number of family members input field
+function askForFamilyMembers() {
+  document.getElementById("family-member-form").classList.remove("hidden");
+  document.getElementById("family-table-container").classList.add("hidden");
+}
+
+// Function to generate the form based on the number of family members entered
+function generateFamilyForm() {
+  let numMembers = document.getElementById("num-members").value;
+  if (numMembers <= 0) {
+    alert("Please enter a valid number of members.");
+    return;
+  }
+
+  let tableBody = document.querySelector("#family-table tbody");
+  tableBody.innerHTML = "";  // Clear any existing rows before adding new ones
+
+  // Generate rows for each family member
+  for (let i = 0; i < numMembers; i++) {
+    let newRow = document.createElement("tr");
+
+    let nameCell = document.createElement("td");
+    let relationCell = document.createElement("td");
+    let ageCell = document.createElement("td");
+    let actionCell = document.createElement("td");
+
+    nameCell.innerHTML = `<input type="text" class="border px-2 py-1 w-full" placeholder="Enter Name for Member ${i+1}">`;
+    relationCell.innerHTML = `<input type="text" class="border px-2 py-1 w-full" placeholder="Enter Relation for Member ${i+1}">`;
+    ageCell.innerHTML = `<input type="number" class="border px-2 py-1 w-full" placeholder="Enter Age for Member ${i+1}">`;
+    actionCell.innerHTML = `<button onclick="saveFamilyMember(this)" class="bg-blue-500 text-white px-2 py-1 rounded">Save</button>`;
+
+    newRow.appendChild(nameCell);
+    newRow.appendChild(relationCell);
+    newRow.appendChild(ageCell);
+    newRow.appendChild(actionCell);
+
+    tableBody.appendChild(newRow);
+  }
+
+  // Hide the number input section and show the family table form
+  document.getElementById("family-member-form").classList.add("hidden");
+  document.getElementById("family-table-container").classList.remove("hidden");
+}
+
+// Function to save the newly added family member
+function saveFamilyMember(button) {
+  let row = button.closest('tr');
+  
+  // Get the values from the input fields
+  let name = row.children[0].children[0].value;
+  let relation = row.children[1].children[0].value;
+  let age = row.children[2].children[0].value;
+
+  // Replace the input fields with the text values
+  row.children[0].innerHTML = name;
+  row.children[1].innerHTML = relation;
+  row.children[2].innerHTML = age;
+
+  // Change the save button to an edit button
+  row.children[3].innerHTML = '<button onclick="editFamilyMember(this)" class="bg-yellow-500 text-white px-2 py-1 rounded">Edit</button>';
+
+  // Save the updated details to localStorage
+  updateLocalStorage();
+}
+
+// Function to submit and save all family members' details
+function submitFamilyDetails() {
+  let rows = document.querySelectorAll("#family-table tbody tr");
+  let familyDetails = [];
+
+  rows.forEach(row => {
+    let name = row.children[0].innerText;
+    let relation = row.children[1].innerText;
+    let age = row.children[2].innerText;
+
+    familyDetails.push({ name, relation, age });
+  });
+
+  // Save family details to localStorage
+  localStorage.setItem('familyDetails', JSON.stringify(familyDetails));
+  alert("Family Details Saved Successfully!");
+  displayFamilyDetails();  // Display saved details immediately
+}
+
+// Function to load family details from localStorage
+function loadFamilyDetails() {
+  let savedFamilyDetails = localStorage.getItem('familyDetails');
+  if (savedFamilyDetails) {
+    return JSON.parse(savedFamilyDetails);
+  }
+  return [];
+}
+
+// Function to display saved family details in the table
+function displayFamilyDetails() {
+  let familyDetails = loadFamilyDetails();
+  let tableBody = document.querySelector("#family-table-body");
+
+  // Clear the existing rows before displaying new ones
+  tableBody.innerHTML = "";
+
+  familyDetails.forEach(detail => {
+    let newRow = document.createElement("tr");
+
+    let nameCell = document.createElement("td");
+    let relationCell = document.createElement("td");
+    let ageCell = document.createElement("td");
+    let actionCell = document.createElement("td");
+
+    nameCell.innerText = detail.name;
+    relationCell.innerText = detail.relation;
+    ageCell.innerText = detail.age;
+    actionCell.innerHTML = `<button onclick="editFamilyMember(this)" class="bg-yellow-500 text-white px-2 py-1 rounded">Edit</button>`;
+
+    newRow.appendChild(nameCell);
+    newRow.appendChild(relationCell);
+    newRow.appendChild(ageCell);
+    newRow.appendChild(actionCell);
+
+    tableBody.appendChild(newRow);
+  });
+}
+
+// Function to edit a family member's details
+function editFamilyMember(button) {
+  let row = button.closest('tr');
+
+  // Get the current values in the table cells
+  let name = row.children[0].innerText;
+  let relation = row.children[1].innerText;
+  let age = row.children[2].innerText;
+
+  // Replace the table cell contents with input fields for editing
+  row.children[0].innerHTML = `<input type="text" class="border px-2 py-1 w-full" value="${name}">`;
+  row.children[1].innerHTML = `<input type="text" class="border px-2 py-1 w-full" value="${relation}">`;
+  row.children[2].innerHTML = `<input type="number" class="border px-2 py-1 w-full" value="${age}">`;
+
+  // Change the edit button to a save button
+  row.children[3].innerHTML = '<button onclick="saveFamilyMember(this)" class="bg-blue-500 text-white px-2 py-1 rounded">Save</button>';
+}
+
+// Call the function to display saved family details when the page is loaded
+window.onload = function() {
+  displayFamilyDetails();
+};
+
+
+
+  </script>
+</body>
+</html>

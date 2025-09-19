@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report an Issue with Location</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .container {
+            background: rgb(20, 191, 194);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 1000px; /* Increased max-width for full size */
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            font-size: 24px;
+            color: #6a11cb;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        input[type="text"], 
+        input[type="file"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: vertical;
+            height: 120px;
+        }
+
+        button {
+            background: #6a11cb;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #5a0bb5;
+        }
+
+        #map {
+            height: 300px; /* Increased map height */
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .report-box {
+            margin-top: 20px;
+            padding: 15px;
+            border: 2px solid #6a11cb;
+            border-radius: 10px;
+            background: #f0f8ff;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .highlight {
+            color: #6a11cb;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Report an Issue</h1>
+        <form id="issueForm">
+            <label for="issue-type">Type of Issue:</label>
+            <select id="issue-type" name="issue-type" required>
+                <option value="" disabled selected>Select the issue type</option>
+                <option value="light">Street Light</option>
+                <option value="road">Road Repair</option>
+                <option value="water-supply">Water Supply</option>
+                <option value="garbage">Garbage Collection</option>
+                <option value="other">Other</option>
+            </select>
+
+            <label for="issue-title">Issue Title:</label>
+            <input type="text" id="issue-title" name="issue-title" placeholder="Enter a short title for the issue" required>
+
+            <label for="place">Place of Issue:</label>
+            <input type="text" id="place" name="place" placeholder="Enter the location or place of the issue" required>
+
+            <label for="phone">Phone Number:</label>
+            <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+
+            <label for="image-upload">Upload an Image:</label>
+            <input type="file" id="image-upload" name="image" accept="image/*">
+
+            <label for="issue-description">Description:</label>
+            <textarea id="issue-description" name="issue-description" placeholder="Provide a detailed description of the issue" required></textarea>
+
+            <div id="map"></div>
+            <button type="submit">Submit</button>
+        </form>
+
+        <div id="reportBox" class="report-box" style="display: none;">
+            <p>Your report has been submitted successfully!</p>
+            <p>Report ID: <span id="reportId" class="highlight"></span></p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        let map, marker;
+
+        // Initialize the map
+        function initMap() {
+            map = L.map('map').setView([20.5937, 78.9629], 5); // Default to India
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add a marker to the map
+            marker = L.marker([20.5937, 78.9629]).addTo(map);
+
+            // Use the user's location if available
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    map.setView([lat, lon], 13);
+                    marker.setLatLng([lat, lon]);
+                });
+            }
+
+            // Allow users to click on the map to set a location
+            map.on('click', function (e) {
+                marker.setLatLng(e.latlng);
+            });
+        }
+
+        // Initialize map when page loads
+        window.onload = initMap;
+
+        // Form submission logic
+        document.getElementById('issueForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const reportId = 'RID-' + Date.now();
+            const issueType = document.getElementById('issue-type').value;
+            const title = document.getElementById('issue-title').value.trim();
+            const place = document.getElementById('place').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const description = document.getElementById('issue-description').value.trim();
+
+            // Get the location coordinates of the marker
+            const location = marker.getLatLng();
+
+            const report = {
+                reportId,
+                issueType,
+                title,
+                place,
+                phone,
+                description,
+                status: "Pending",
+                location: {
+                    lat: location.lat,
+                    lng: location.lng
+                }
+            };
+
+            // Store report in local storage
+            const reports = JSON.parse(localStorage.getItem('reports')) || [];
+            reports.push(report);
+            localStorage.setItem('reports', JSON.stringify(reports));
+
+            // Display the report ID in the box
+            const reportBox = document.getElementById('reportBox');
+            document.getElementById('reportId').textContent = reportId;
+            reportBox.style.display = 'block';
+
+            // Reset form after submission
+            document.getElementById('issueForm').reset();
+        });
+    </script>
+</body>
+</html>

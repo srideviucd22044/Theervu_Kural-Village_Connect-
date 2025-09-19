@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panchayat Head Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f4;
+        }
+
+        header {
+            background: #6a11cb;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table th, table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        table th {
+            background: #6a11cb;
+            color: white;
+        }
+
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3e8e41;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s ease;
+        }
+
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+        }
+
+        .worker-list button {
+            background: #6a11cb;
+            margin: 5px 0;
+        }
+
+        .worker-list button:hover {
+            background: #2575fc;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Panchayat Head Dashboard</h1>
+    </header>
+    <div class="container">
+        <h2>Reported Issues</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Assigned Worker</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="issues-table">
+                <!-- Issues will be dynamically added here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal for assigning workers -->
+    <div class="modal" id="workerModal">
+        <div class="modal-content">
+            <h3>Select a Worker</h3>
+            <div id="workerList" class="worker-list"></div>
+            <button onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+    
+
+    <script>
+        // Workers categorized by issue keywords
+        const workers = {
+            'light': [
+                { name: 'John Doe', phone: '123-456-7890' },
+                { name: 'Jane Smith', phone: '987-654-3210' }
+            ],
+            'road': [
+                { name: 'Alice Brown', phone: '555-123-4567' },
+                { name: 'Tom Wilson', phone: '555-765-4321' }
+            ],
+            'water': [
+                { name: 'Mark Taylor', phone: '444-555-6666' },
+                { name: 'Sarah Connor', phone: '777-888-9999' }
+            ],
+            'garbage': [
+                { name: 'Emma Davis', phone: '222-333-4444' },
+                { name: 'James Miller', phone: '666-777-8888' }
+            ],
+            'other': [
+                { name: 'Chris Green', phone: '111-222-3333' },
+                { name: 'Patricia Adams', phone: '999-888-7777' }
+            ]
+        };
+
+        // Retrieve issues from local storage
+        function getIssues() {
+            return JSON.parse(localStorage.getItem('reports')) || [];
+        }
+
+        // Save updated issues to local storage
+        function saveIssues(issues) {
+            localStorage.setItem('reports', JSON.stringify(issues));
+        }
+
+        // Populate the issues table
+        function populateIssues() {
+            const table = document.getElementById('issues-table');
+            const issues = getIssues();
+            table.innerHTML = '';
+            issues.forEach(issue => {
+                const row = `
+                    <tr>
+                        <td>${issue.reportId}</td>
+                        <td>${issue.issueType}</td>
+                        <td>${issue.description}</td>
+                        <td>${issue.status}</td>
+                        <td>${issue.resolverName || 'Not Assigned'}</td>
+                        <td>
+                            <button onclick="openModal('${issue.reportId}', '${issue.issueType}')">Assign</button>
+                        </td>
+                    </tr>
+                `;
+                table.innerHTML += row;
+            });
+        }
+
+        // Open modal to display worker options
+        function openModal(reportId, issueType) {
+            const modal = document.getElementById('workerModal');
+            const workerList = document.getElementById('workerList');
+            workerList.innerHTML = '';
+
+            // Match issue type (case-insensitive) with worker categories
+            const normalizedIssueType = issueType.toLowerCase();
+            const workerOptions = Object.keys(workers).find(key =>
+                normalizedIssueType.includes(key)
+            ) ? workers[Object.keys(workers).find(key => normalizedIssueType.includes(key))] : [];
+
+            if (workerOptions.length === 0) {
+                workerList.innerHTML = '<p>No workers available for this issue type.</p>';
+            } else {
+                workerOptions.forEach(worker => {
+                    const button = document.createElement('button');
+                    button.textContent = `${worker.name} (${worker.phone})`;
+                    button.onclick = () => assignWorker(reportId, worker.name);
+                    workerList.appendChild(button);
+                });
+            }
+
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('workerModal');
+            modal.classList.remove('active');
+        }
+
+        // Assign worker to an issue
+        function assignWorker(reportId, workerName) {
+            const issues = getIssues();
+            const issue = issues.find(i => i.reportId === reportId);
+
+            if (issue) {
+                issue.resolverName = workerName;
+                issue.status = 'Assigned';
+                saveIssues(issues);
+                alert(`Worker ${workerName} has been assigned to Report ID ${reportId}.`);
+                populateIssues();
+            }
+
+            closeModal();
+        }
+
+        // Initial population of issues table
+        populateIssues();
+    </script>
+</body>
+</html>
